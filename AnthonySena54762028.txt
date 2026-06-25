@@ -1,0 +1,241 @@
+Name: Anthony Sena Fiadzo
+ID: 54762028
+
+create table Employee(empNo int primary key, fName varchar(50), lName varchar(50), address varchar(50), DOB date, sex varchar(20), position varchar(50), deptNo int);
+Query OK, 0 rows affected (0.045 sec)
+
+MariaDB [work]> drop table Employee;
+Query OK, 0 rows affected (0.027 sec)
+
+MariaDB [work]> create table Department(deptNo int primary key, deptName varchar(50), mgrEmpNo int);
+Query OK, 0 rows affected (0.026 sec)
+
+MariaDB [work]> create table Employee(empNo int primary key, fName varchar(50), lName varchar(50), address varchar(50), DOB date, sex varchar(20), position varchar(50), deptNo int, foreign key(deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.028 sec)
+
+MariaDB [work]> create table Project(projNo int primary key, projName varchar(50), deptNo int, foreign key(deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.028 sec)
+
+MariaDB [work]> create table worksOn(empNo int, projNo int, dateWOrked date, hoursWorked time, primary key(empNo, projNo, dateWorked), foreign key(projNo) references Project(projNo));
+Query OK, 0 rows affected (0.027 sec)
+
+
+MariaDB [work]> INSERT INTO Department (deptNo, deptName, mgrEmpNo)
+    -> VALUES
+    -> (1, 'IT', NULL),
+    -> (2, 'Finance', NULL),
+    -> (3, 'Human Resources', NULL);
+Query OK, 3 rows affected (0.006 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> INSERT INTO Employee
+    -> (empNo, fName, lName, address, DOB, sex, position, deptNo)
+    -> VALUES
+    -> (101, 'Alice', 'Mensah', 'Accra', '1990-05-12', 'F', 'Manager', 1),
+    -> (102, 'John', 'Owusu', 'Kumasi', '1992-08-20', 'M', 'Software Developer', 1),
+    -> (103, 'Mary', 'Asare', 'Cape Coast', '1988-11-30', 'F', 'Manager', 2),
+    -> (104, 'Daniel', 'Boateng', 'Tamale', '1995-03-18', 'M', 'Analyst', 2),
+    -> (105, 'Linda', 'Quaye', 'Takoradi', '1993-09-10', 'F', 'Team Leader', 1),
+    -> (106, 'Michael', 'Darko', 'Ho', '1996-07-25', 'M', 'Software Developer', 3);
+Query OK, 6 rows affected (0.006 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> UPDATE Department
+    -> SET mgrEmpNo = 101
+    -> WHERE deptNo = 1;
+Query OK, 1 row affected (0.005 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [work]>
+MariaDB [work]> UPDATE Department
+    -> SET mgrEmpNo = 103
+    -> WHERE deptNo = 2;
+Query OK, 1 row affected (0.003 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [work]>
+MariaDB [work]> UPDATE Department
+    -> SET mgrEmpNo = 106
+    -> WHERE deptNo = 3;
+Query OK, 1 row affected (0.005 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [work]> INSERT INTO Project
+    -> (projNo, projName, deptNo)
+    -> VALUES
+    -> (201, 'Payroll System', 2),
+    -> (202, 'Library System', 1),
+    -> (203, 'Online Shopping', 1),
+    -> (204, 'Recruitment Portal', 3),
+    -> (205, 'Inventory System', 2);
+Query OK, 5 rows affected (0.004 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> INSERT INTO WorksOn
+    -> (empNo, projNo, dateWorked, hoursWorked)
+    -> VALUES
+    -> (101, 202, '2026-06-01', 20),
+    -> (101, 203, '2026-06-02', 15),
+    -> (102, 202, '2026-06-03', 35),
+    -> (102, 203, '2026-06-04', 18),
+    -> (103, 201, '2026-06-05', 25),
+    -> (104, 201, '2026-06-06', 30),
+    -> (105, 203, '2026-06-07', 22),
+    -> (105, 205, '2026-06-08', 12),
+    -> (106, 204, '2026-06-09', 28),
+    -> (106, 205, '2026-06-10', 10);
+Query OK, 10 rows affected (0.005 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> ALTER TABLE Department
+    -> ADD CONSTRAINT fk_manager
+    -> FOREIGN KEY (mgrEmpNo)
+    -> REFERENCES Employee(empNo);
+Query OK, 3 rows affected (0.068 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+7.24
+MariaDB [work]> alter table Employee modify sex CHAR(1);
+Query OK, 0 rows affected (0.069 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> alter table Employee add constraint sex CHECk (sex IN ('M','F'));
+Query OK, 0 rows affected (0.060 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> Alter table Employee add constraint position check(position IN ('Manager', 'Team Leader', 'Analyst', 'Software Developer'));
+Query OK, 0 rows affected (0.062 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> Alter table WorksOn modify hoursworked INT;
+Query OK, 0 rows affected (0.064 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> Alter table WorksOn add constraint hoursWorked check (hoursWorked between 0 and 40);
+Query OK, 0 rows affected (0.061 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+7.25
+ Create view FemaleManagerProject As select p.projNo, p.projName, d.deptNo, e.empNo AS managerNo, e.fName, e.lName from Project p Join Department d ON p.deptNo = d.deptNo Join Employee e ON d.mgrEmpNo = e.empNo where e.sex = 'F' order by p.projNo;
+Query OK, 0 rows affected (0.021 sec)
+
+MariaDB [work]> select * from FemaleManagerProject;
++--------+------------------+--------+-----------+-------+--------+
+| projNo | projName         | deptNo | managerNo | fName | lName  |
++--------+------------------+--------+-----------+-------+--------+
+|    201 | Payroll System   |      2 |       103 | Mary  | Asare  |
+|    202 | Library System   |      1 |       101 | Alice | Mensah |
+|    203 | Online Shopping  |      1 |       101 | Alice | Mensah |
+|    205 | Inventory System |      2 |       103 | Mary  | Asare  |
++--------+------------------+--------+-----------+-------+--------+
+4 rows in set (0.002 sec)
+
+7.26
+
+MariaDB [work]> Create view EmployeeProjectHours AS select e.empNo,e.fName, e.lName, p.projName, w.hoursWorked From Employee e Join WorksOn w On e.empNo = w.empNo Join Project p On w.projNo = p.projNo;
+Query OK, 0 rows affected (0.015 sec)
+
+MariaDB [work]> SELECT * FROM EmployeeProjectHours;
++-------+---------+---------+--------------------+-------------+
+| empNo | fName   | lName   | projName           | hoursWorked |
++-------+---------+---------+--------------------+-------------+
+|   101 | Alice   | Mensah  | Library System     |          20 |
+|   101 | Alice   | Mensah  | Online Shopping    |          15 |
+|   102 | John    | Owusu   | Library System     |          35 |
+|   102 | John    | Owusu   | Online Shopping    |          18 |
+|   103 | Mary    | Asare   | Payroll System     |          25 |
+|   104 | Daniel  | Boateng | Payroll System     |          30 |
+|   105 | Linda   | Quaye   | Online Shopping    |          22 |
+|   105 | Linda   | Quaye   | Inventory System   |          12 |
+|   106 | Michael | Darko   | Recruitment Portal |          28 |
+|   106 | Michael | Darko   | Inventory System   |          10 |
++-------+---------+---------+--------------------+-------------+
+10 rows in set (0.006 sec)
+
+7.27
+create view EmpProject(empNo, projNo, totalHours) AS select e.empNo, w.projNo, SUM(hoursWorked) From Employee e, Project p, WorksOn w where e.empNo = w.empNo and p.projNo = w.projNo group by w.empNo, w.projNo;
+Query OK, 0 rows affected (0.015 sec)
+
+a)
+MariaDB [work]> Select * from EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+|   101 |    202 |         20 |
+|   101 |    203 |         15 |
+|   102 |    202 |         35 |
+|   102 |    203 |         18 |
+|   103 |    201 |         25 |
+|   104 |    201 |         30 |
+|   105 |    203 |         22 |
+|   105 |    205 |         12 |
+|   106 |    204 |         28 |
+|   106 |    205 |         10 |
++-------+--------+------------+
+10 rows in set (0.006 sec)
+
+b)
+select projNo from EmpProject where projNo = 'SCCS';
+Empty set, 1 warning (0.003 sec)
+
+c)
+select Count(projNo) from EmpProject where empNo = 'E1';
++---------------+
+| Count(projNo) |
++---------------+
+|             0 |
++---------------+
+1 row in set (0.001 sec)
+
+d)
+select empNo, totalHours From EmpProject GROUP BY empNO;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+|   101 |         20 |
+|   102 |         35 |
+|   103 |         25 |
+|   104 |         30 |
+|   105 |         22 |
+|   106 |         28 |
++-------+------------+
+6 rows in set (0.002 sec)
+
+7.28
+
+MariaDB [work]> create table Part(partNo int, contract varchar(50), partCost int, primary key(partNo, contract));
+Query OK, 0 rows affected (0.025 sec)
+
+MariaDB [work]> INSERT INTO Part (partNo, contract, partCost) VALUES (6, 'C3', 1400),  (7, 'C1', 950), (9, 'C1', 600);
+Query OK, 3 rows affected (0.006 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [work]> select * from Part;
++--------+----------+----------+
+| partNo | contract | partCost |
++--------+----------+----------+
+|      6 | C3       |     1400 |
+|      7 | C1       |      950 |
+|      9 | C1       |      600 |
++--------+----------+----------+
+3 rows in set (0.002 sec)
+
+
+MariaDB [work]> create view ExpensiveParts(partNo) AS select distinct partNo from Part where partCost > 1000;
+Query OK, 0 rows affected (0.017 sec)
+
+MariaDB [work]> INSERT INTO Part (partNo, contract, partCost) VALUES (6, 'C3', 1400),  (7, 'C1', 950), (9, 'C1', 600);
+Query OK, 3 rows affected (0.006 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [work]>  select * from ExpensiveParts;
++--------+
+| partNo |
++--------+
+|      6 |
++--------+
+1 row in set (0.001 sec)
+
+
+
+
